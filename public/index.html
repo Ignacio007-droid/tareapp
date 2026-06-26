@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Asistente de Cocina IA</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 2rem auto; padding: 1rem; }
+        #chat { border: 1px solid #ccc; height: 300px; overflow-y: scroll; padding: 1rem; margin-bottom: 1rem; border-radius: 8px; }
+        .user { color: blue; margin: 5px 0; }
+        .bot { color: green; margin: 5px 0; }
+        input, button { padding: 10px; font-size: 1rem; }
+        input { width: 75%; }
+    </style>
+</head>
+<body>
+    <h2>🍳 Chef Gemini - Asistente Buena Onda</h2>
+    <div id="chat"></div>
+
+    <!-- EL LIST="SUGERENCIAS" GENERA EL AUTORRELLENO AUTOMÁTICO -->
+    <input type="text" id="input" list="sugerencias" placeholder="Escribí o elegí una opción..." autocomplete="on">
+    
+    <datalist id="sugerencias">
+        <option value="¡Hola! ¿Qué plato me sugerís hoy?">
+        <option value="¿Cómo puedo reemplazar el huevo en una tarta?">
+        <option value="Tengo papas y queso, ¿qué hago?">
+    </datalist>
+
+    <button onclick="enviar()">Preguntar</button>
+
+    <script>
+        async function enviar() {
+            const input = document.getElementById('input');
+            const chat = document.getElementById('chat');
+            const texto = input.value;
+            if(!texto) return;
+
+            chat.innerHTML += `<div class="user"><b>Vos:</b> ${texto}</div>`;
+            input.value = '';
+
+           const res = await fetch('/api/chat', {
+                 method: 'POST',
+                 headers: {'Content-Type': 'application/json'},
+                 // 1. Cambiamos 'pregunta' por 'message'
+                 body: JSON.stringify({ message: texto })
+             });
+             const data = await res.json();
+
+             // 2. Cambiamos 'data.respuesta' por 'data.reply'
+             chat.innerHTML += `<div class="bot"><b>Chef:</b> ${data.reply}</div>`;
+             chat.scrollTop = chat.scrollHeight;
+        }
+    </script>
+</body>
+</html>
